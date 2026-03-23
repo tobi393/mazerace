@@ -5,9 +5,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.*;
 import java.util.*;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
 
 public class ScoreServiceJDBC implements ScoreService {
     private static final String URL  = "jdbc:postgresql://localhost/gamestudio";
@@ -25,7 +22,6 @@ public class ScoreServiceJDBC implements ScoreService {
 
     @Override
     public void addScore(Score score) {
-        // Сохранить в БД
         try (Connection c = DriverManager.getConnection(URL, USER, PASS);
             PreparedStatement ps = c.prepareStatement(ADD)) {
             ps.setString(1, score.getGame());
@@ -37,7 +33,6 @@ public class ScoreServiceJDBC implements ScoreService {
             throw new RuntimeException("Error saving score", e);
         }
 
-        // Сохранить в TXT
         saveToFile(score);
     }
 
