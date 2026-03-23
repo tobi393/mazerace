@@ -86,8 +86,8 @@ public class ConsoleUI {
 
 
     public void handleInput() {
-        System.out.print("\nMove [WASD/8264] | [S]cores"
-            + " | [C] comment | [R1-5] rating | [X] quit: ");
+        System.out.print("\nMove [WASD/8264] | [S] scores"
+            + " | [C] comment | [Y] rating | [X] quit: ");
         String input = scanner.nextLine().trim();
         if (input.isEmpty()) return;
 
@@ -97,13 +97,13 @@ public class ConsoleUI {
         }
 
         // Сервисы
-        if (input.equalsIgnoreCase("s")) {
+        if (input.equalsIgnoreCase("y")) {
             showScores(); return;
         }
         if (input.toLowerCase().startsWith("c") && input.length() > 1) {
             addComment(input.substring(1).trim()); return;
         }
-        if (input.matches("[rR][1-5]")) {
+        if (input.matches("r")) {
             addRating(Integer.parseInt(input.substring(1))); return;
         }
 
