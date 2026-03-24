@@ -86,7 +86,7 @@ public class ConsoleUI {
 
 
     public void handleInput() {
-        System.out.print("\nMove [WASD/8264] | [S] scores"
+        System.out.print("\nMove [WASD/8264] | [Y] scores"
             + " | [C] comment | [Y] rating | [X] quit: ");
         String input = scanner.nextLine().trim();
         if (input.isEmpty()) return;
