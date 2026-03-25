@@ -5,7 +5,6 @@ import sk.tuke.gamestudio.service.*;
 
 import java.util.List;
 import java.util.Scanner;
-import java.util.regex.Pattern;
 
 public class ConsoleUI {
     private Field field;
@@ -14,8 +13,6 @@ public class ConsoleUI {
     private CommentService commentService;
     private RatingService ratingService;
     private String playerName;
-
-    private static final Pattern QUIT_PATTERN = Pattern.compile("[xXqQ]");
 
     public ConsoleUI() {
         this.scanner = new Scanner(System.in);
@@ -30,6 +27,7 @@ public class ConsoleUI {
         this.ratingService = ratingService;
     }
 
+    //Игровой цикл
     public void play(Field field) {
         this.field = field;
         System.out.print("Enter your name: ");
@@ -47,6 +45,7 @@ public class ConsoleUI {
         handleEndGame();
     }
 
+    //Отрисовка поля
     public void show() {
         System.out.println();
         int rows = field.getRows();
@@ -54,7 +53,6 @@ public class ConsoleUI {
         Player p1 = field.getPlayerOne();
         Player p2 = field.getPlayerTwo();
 
-        // Заголовок колонок
         System.out.print("   ");
         for (int c = 0; c < cols; c++) System.out.printf("%2d", c);
         System.out.println();
@@ -63,9 +61,9 @@ public class ConsoleUI {
             System.out.printf("%2d ", r);
             for (int c = 0; c < cols; c++) {
                 if (r == p1.getRow() && c == p1.getCol()) {
-                    System.out.print(" \u001B[32m1\u001B[0m"); // зелёный
+                    System.out.print(" \u001B[32m1\u001B[0m");
                 } else if (r == p2.getRow() && c == p2.getCol()) {
-                    System.out.print(" \u001B[31m2\u001B[0m"); // красный
+                    System.out.print(" \u001B[31m2\u001B[0m");
                 } else {
                     Tile tile = field.getTile(r, c);
                     String sym = tile.toString();
@@ -80,31 +78,54 @@ public class ConsoleUI {
         }
 
         System.out.printf("%nPlayer 1 (\u001B[32m1\u001B[0m) moves: %d"
-            + "  |  Opponent (\u001B[31m2\u001B[0m) moves: %d%n",
-            p1.getMoves(), p2.getMoves());
+                + "  |  Opponent (\u001B[31m2\u001B[0m) moves: %d%n",
+                p1.getMoves(), p2.getMoves());
     }
 
-
+    //Обработка ввода во время игры
     public void handleInput() {
-        System.out.print("\nMove [WASD/8264] | [Y] scores"
-            + " | [C] comment | [Y] rating | [X] quit: ");
+        System.out.println("\nMove [WASD / 8426] | [F] scores"
+                + " | [V] comments | [C <text>] add comment"
+                + " | [R] rating | [X] quit");
+        System.out.print("> ");
         String input = scanner.nextLine().trim();
         if (input.isEmpty()) return;
 
-        // Выход
-        if (QUIT_PATTERN.matcher(input).matches()) {
-            System.out.println("Bye!"); System.exit(0);
+        String lower = input.toLowerCase();
+
+        if (lower.equals("x") || lower.equals("q")) {
+            System.out.println("Bye!");
+            System.exit(0);
         }
 
-        // Сервисы
-        if (input.equalsIgnoreCase("y")) {
-            showScores(); return;
+        // Показать скоры
+        if (lower.equals("f")) {
+            showScores();
+            return;
         }
-        if (input.toLowerCase().startsWith("c") && input.length() > 1) {
-            addComment(input.substring(1).trim()); return;
+
+        // Показать комментарии
+        if (lower.equals("v")) {
+            showComments();
+            return;
         }
-        if (input.matches("r")) {
-            addRating(Integer.parseInt(input.substring(1))); return;
+
+        // Добавить комментарий: C текст
+        if (lower.startsWith("c ") && input.length() > 2) {
+            addComment(input.substring(2).trim());
+            return;
+        }
+
+        // Рейтинг
+        if (lower.equals("r")) {
+            System.out.print("Enter rating (1-5): ");
+            String rInput = scanner.nextLine().trim();
+            if (rInput.matches("[1-5]")) {
+                addRating(Integer.parseInt(rInput));
+            } else {
+                System.out.println("Invalid rating. Enter a number 1-5.");
+            }
+            return;
         }
 
         // Движение
@@ -113,11 +134,12 @@ public class ConsoleUI {
             if (!field.movePlayerOne(dir))
                 System.out.println("Can't move that way!");
         } else {
-            System.out.println("Invalid input.");
+            System.out.println("Invalid input. Type WASD to move.");
         }
     }
 
     private Direction parseDirection(String input) {
+        if (input.isEmpty()) return null;
         char ch = Character.toLowerCase(input.charAt(0));
         switch (ch) {
             case 'w': case '8': return Direction.UP;
@@ -128,72 +150,158 @@ public class ConsoleUI {
         }
     }
 
-
+    //Конец игры
     private void handleEndGame() {
         if (field.getState() == GameState.SOLVED) {
-            System.out.println("\n\u001B[32m*** YOU WIN! ***\u001B[0m");
-            int score = Math.max(0, 1000 - field.getPlayerOne().getMoves() * 10);
-            System.out.println("Score: " + score);
+            System.out.println("\n\u001B[32m╔══════════════════════╗");
+            System.out.println("║     YOU WIN! 🎉      ║");
+            System.out.println("╚══════════════════════╝\u001B[0m");
+            int distanceToExit = field.getExitRow();
+            int score = Math.max(100,
+                    1000 - (field.getPlayerOne().getMoves() - distanceToExit) * 15);
+            System.out.println("Your score: \u001B[33m" + score + "\u001B[0m pts"
+                    + "  (moves: " + field.getPlayerOne().getMoves() + ")");
             if (scoreService != null) {
                 scoreService.addScore(new Score("maze", playerName, score));
                 System.out.println("Score saved!");
             }
         } else {
-            System.out.println("\n\u001B[31m*** YOU LOSE! Opponent was faster ***\u001B[0m");
+            System.out.println("\n\u001B[31m╔══════════════════════════════════╗");
+            System.out.println("║  YOU LOSE! Opponent was faster   ║");
+            System.out.println("╚══════════════════════════════════╝\u001B[0m");
         }
 
         showScores();
+        postGameMenu();
+    }
 
-        System.out.print("\nPlay again? (Y/N): ");
-        if (scanner.nextLine().trim().equalsIgnoreCase("y")) {
-            field.reset();
-            play(field);
+    private void postGameMenu() {
+        while (true) {
+            System.out.println("\n─────────────────────────────────────");
+            System.out.println(" [C <text>]  Leave a comment");
+            System.out.println(" [V]         View all comments");
+            System.out.println(" [R]         Rate the game");
+            System.out.println(" [F]         View scores");
+            System.out.println(" [P]         Play again");
+            System.out.println(" [X]         Exit");
+            System.out.println("─────────────────────────────────────");
+            System.out.print("> ");
+            String input = scanner.nextLine().trim();
+            String lower = input.toLowerCase();
+
+            if (lower.equals("x") || lower.equals("q")) {
+                System.out.println("Thanks for playing! Bye!");
+                System.exit(0);
+            }
+
+            if (lower.equals("p")) {
+                field.reset();
+                play(field);
+                return;
+            }
+
+            if (lower.equals("f")) {
+                showScores();
+                continue;
+            }
+
+            if (lower.equals("v")) {
+                showComments();
+                continue;
+            }
+
+            if (lower.startsWith("c ") && input.length() > 2) {
+                addComment(input.substring(2).trim());
+                continue;
+            }
+
+            if (lower.equals("r")) {
+                System.out.print("Enter rating (1-5): ");
+                String rInput = scanner.nextLine().trim();
+                if (rInput.matches("[1-5]")) {
+                    addRating(Integer.parseInt(rInput));
+                } else {
+                    System.out.println("Invalid rating. Enter a number 1-5.");
+                }
+                continue;
+            }
+
+            System.out.println("Unknown command.");
         }
     }
 
+    //Сервисы
 
     private void showScores() {
         if (scoreService == null) {
-            System.out.println("[Score service not available]"); return;
+            System.out.println("[Score service not available]");
+            return;
         }
         List<Score> scores = scoreService.getTopScores("maze");
         System.out.println("\n--- TOP SCORES ---");
-        if (scores.isEmpty()) { System.out.println("No scores yet."); }
-        else {
+        if (scores.isEmpty()) {
+            System.out.println("  No scores yet.");
+        } else {
             int i = 1;
             for (Score s : scores)
-                System.out.printf("%2d. %-15s %5d pts%n",
-                    i++, s.getPlayer(), s.getScore());
+                System.out.printf("  %2d. %-15s %5d pts%n",
+                        i++, s.getPlayer(), s.getScore());
         }
         System.out.println("------------------");
     }
 
+    private void showComments() {
+        if (commentService == null) {
+            System.out.println("[Comment service not available]");
+            return;
+        }
+        List<Comment> comments = commentService.getComments("maze");
+        System.out.println("\n--- COMMENTS ---");
+        if (comments.isEmpty()) {
+            System.out.println("  No comments yet.");
+        } else {
+            for (Comment c : comments)
+                System.out.printf("  [%s] \u001B[36m%s\u001B[0m: %s%n",
+                        c.getCommentedOn().toString().substring(0, 19),
+                        c.getPlayer(),
+                        c.getComment());
+        }
+        System.out.println("----------------");
+    }
+
     private void addComment(String text) {
         if (commentService == null) {
-            System.out.println("[Comment service not available]"); return;
+            System.out.println("[Comment service not available]");
+            return;
         }
         commentService.addComment(new Comment("maze", playerName, text));
-        System.out.println("Comment saved!");
-        commentService.getComments("maze").forEach(c ->
-            System.out.printf("[%s] %s: %s%n",
-                c.getCommentedOn(), c.getPlayer(), c.getComment()));
+        System.out.println("\u001B[32mComment saved!\u001B[0m");
     }
 
     private void addRating(int stars) {
         if (ratingService == null) {
-            System.out.println("[Rating service not available]"); return;
+            System.out.println("[Rating service not available]");
+            return;
         }
         ratingService.setRating(new Rating("maze", playerName, stars));
-        System.out.printf("Rating %d/5 saved! Average: %.1f%n",
-            stars, ratingService.getAverageRating("maze"));
+        String starStr = "★".repeat(stars) + "☆".repeat(5 - stars);
+        System.out.printf("\u001B[33m%s\u001B[0m saved! Average: %.1f/5%n", starStr, ratingService.getAverageRating("maze"));
     }
 
     private void printHelp() {
-        System.out.println("\n=== MAZE RACE ===");
-        System.out.println("You (\u001B[32m1\u001B[0m) LEFT half"
-            + " vs Opponent (\u001B[31m2\u001B[0m) RIGHT half");
-        System.out.println("Reach EXIT (\u001B[33mE\u001B[0m) first!");
-        System.out.println("Controls: WASD or 8/4/2/6");
-        System.out.println("=================\n");
+        System.out.println("\n\u001B[34m╔══════════════════════════════════════╗");
+        System.out.println("║           MAZE RACE 🌀               ║");
+        System.out.println("╠══════════════════════════════════════╣");
+        System.out.println("║ You  (\u001B[32m1\u001B[0m\u001B[34m) → LEFT half                  ║");
+        System.out.println("║ Enemy(\u001B[31m2\u001B[0m\u001B[34m) → RIGHT half                 ║");
+        System.out.println("║ Reach EXIT (\u001B[33mE\u001B[0m\u001B[34m) before the enemy!    ║");
+        System.out.println("╠══════════════════════════════════════╣");
+        System.out.println("║ WASD / 8426 → move                   ║");
+        System.out.println("║ F          → scores                  ║");
+        System.out.println("║ V          → view comments           ║");
+        System.out.println("║ C <text>   → add comment             ║");
+        System.out.println("║ R          → rate the game           ║");
+        System.out.println("║ X          → quit                    ║");
+        System.out.println("╚══════════════════════════════════════╝\u001B[0m\n");
     }
 }
