@@ -14,7 +14,7 @@ public class Maze {
         RatingService ratingService   = new RatingServiceJDBC();
 
         //игра
-        Field field = new Field(21, 43);
+        Field field = new Field(11, 23);
         ConsoleUI ui = new ConsoleUI(scoreService, commentService, ratingService);
         ui.play(field);
     }
