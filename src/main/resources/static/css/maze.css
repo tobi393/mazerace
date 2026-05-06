@@ -1,0 +1,391 @@
+/* =====================================================
+   Maze Race — Web UI Styles
+   ===================================================== */
+
+/* ---- Reset & Base ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* ---- Header ---- */
+header {
+    text-align: center;
+    padding: 24px 0 12px;
+}
+
+header h1 {
+    font-size: 2.4rem;
+    color: #a78bfa;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px #7c3aed55;
+}
+
+.subtitle {
+    color: #94a3b8;
+    margin-top: 6px;
+    font-size: 1rem;
+}
+
+.exit-label {
+    background: #fbbf24;
+    color: #1a1a2e;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* ---- Player section ---- */
+.player-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 14px 0;
+}
+
+.name-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.name-form input {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #4c1d95;
+    background: #0f172a;
+    color: #e0e0e0;
+    font-size: 0.95rem;
+}
+
+.name-form button {
+    padding: 6px 14px;
+    background: #6d28d9;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.name-form button:hover { background: #7c3aed; }
+
+.player-badge {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
+/* ---- Message ---- */
+.message {
+    text-align: center;
+    padding: 10px 20px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.msg-win  { background: #064e3b; color: #34d399; border: 1px solid #10b981; }
+.msg-lose { background: #450a0a; color: #f87171; border: 1px solid #ef4444; }
+.msg-info { background: #1e3a5f; color: #93c5fd; border: 1px solid #3b82f6; }
+
+/* ---- Game area ---- */
+.game-area {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+
+/* ---- Maze table ---- */
+.maze-container {
+    overflow: auto;
+}
+
+.maze-table {
+    border-collapse: collapse;
+    border: 2px solid #4c1d95;
+    border-radius: 4px;
+}
+
+.maze-table td {
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 0;
+    line-height: 24px;
+}
+
+/* Tile types */
+.cell.wall    { background: #312e81; color: #312e81; }
+.cell.path    { background: #0f172a; }
+.cell.exit    { background: #fbbf24; color: #1a1a2e; font-size: 0.8rem; }
+.cell.divider { background: #1e1b4b; }
+.cell.player1 { background: #16a34a; color: white; border-radius: 50%; }
+.cell.player2 { background: #dc2626; color: white; border-radius: 50%; }
+
+/* ---- Controls panel ---- */
+.controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    min-width: 160px;
+}
+
+.status-box {
+    background: #0f172a;
+    border: 1px solid #4c1d95;
+    border-radius: 10px;
+    padding: 14px 18px;
+    text-align: center;
+    width: 100%;
+}
+
+.status.playing { color: #93c5fd; font-weight: 600; }
+.status.solved  { color: #34d399; font-weight: 600; font-size: 1.1rem; }
+.status.failed  { color: #f87171; font-weight: 600; }
+
+.status-box p { margin-top: 6px; color: #94a3b8; font-size: 0.9rem; }
+.status-box strong { color: #e0e0e0; }
+
+/* Arrow buttons */
+.move-buttons { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.btn-row { display: flex; gap: 4px; }
+
+.btn-move {
+    display: inline-block;
+    width: 44px;
+    height: 44px;
+    background: #4c1d95;
+    color: white;
+    border-radius: 8px;
+    text-align: center;
+    line-height: 44px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: background 0.15s;
+    user-select: none;
+}
+
+.btn-move:hover { background: #6d28d9; }
+
+.hint { color: #64748b; font-size: 0.8rem; text-align: center; }
+
+.btn-new {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #1e3a5f;
+    color: #93c5fd;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid #3b82f6;
+    transition: background 0.15s;
+}
+
+.btn-new:hover { background: #1e40af; }
+
+/* ---- Legend ---- */
+.legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 6px 0 20px;
+    font-size: 0.88rem;
+    color: #94a3b8;
+}
+
+.leg-item { display: flex; align-items: center; gap: 6px; }
+
+.cell-demo {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    text-align: center;
+    line-height: 22px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    border-radius: 3px;
+}
+
+.cell-demo.player1 { background: #16a34a; color: white; border-radius: 50%; }
+.cell-demo.player2 { background: #dc2626; color: white; border-radius: 50%; }
+.cell-demo.exit    { background: #fbbf24; color: #1a1a2e; }
+.cell-demo.wall    { background: #312e81; }
+
+/* ---- Sections: Scores / Rating / Comments ---- */
+section {
+    background: #0f172a;
+    border: 1px solid #1e3a5f;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+section h2 {
+    font-size: 1.15rem;
+    color: #a78bfa;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #1e3a5f;
+    padding-bottom: 8px;
+}
+
+/* Data table */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.data-table th {
+    background: #1e1b4b;
+    color: #a78bfa;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.data-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #1e3a5f;
+    color: #cbd5e1;
+}
+
+.data-table tr:hover td { background: #1e293b; }
+
+.empty-msg { color: #64748b; font-style: italic; font-size: 0.9rem; }
+
+/* ---- Rating ---- */
+.stars-display { margin: 8px 0; }
+
+.star { font-size: 1.4rem; color: #4b5563; }
+.star.filled { color: #fbbf24; }
+
+.rate-form { margin-top: 14px; }
+.rate-form label { color: #94a3b8; font-size: 0.9rem; display: block; margin-bottom: 8px; }
+
+.star-buttons { display: flex; gap: 6px; }
+
+.star-btn {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    color: #4b5563;
+    cursor: pointer;
+    padding: 0 2px;
+    transition: color 0.15s, transform 0.1s;
+}
+
+.star-btn:hover,
+.star-btn.active { color: #fbbf24; }
+
+.star-btn:hover { transform: scale(1.2); }
+
+/* ---- Comments ---- */
+.comment-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.comment-form input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #1e3a5f;
+    background: #1e293b;
+    color: #e0e0e0;
+    font-size: 0.95rem;
+}
+
+.btn-comment {
+    padding: 8px 18px;
+    background: #6d28d9;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.btn-comment:hover { background: #7c3aed; }
+
+.comments-list { display: flex; flex-direction: column; gap: 12px; }
+
+.comment-item {
+    background: #1e293b;
+    border-radius: 8px;
+    padding: 10px 14px;
+    border-left: 3px solid #6d28d9;
+}
+
+.comment-author { font-weight: 600; color: #a78bfa; font-size: 0.9rem; }
+
+.comment-date {
+    color: #64748b;
+    font-size: 0.8rem;
+    margin-left: 10px;
+}
+
+.comment-text { color: #cbd5e1; margin-top: 4px; font-size: 0.92rem; }
+
+/* ---- Pagination ---- */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.page-btn {
+    display: inline-block;
+    padding: 6px 16px;
+    background: #1e3a5f;
+    color: #93c5fd;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border: 1px solid #3b82f6;
+    transition: background 0.15s;
+}
+
+.page-btn:hover { background: #1e40af; }
+.page-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+.page-info { color: #94a3b8; font-size: 0.9rem; }
+
+.my-score-row td { background: #1a2e1a !important; color: #34d399 !important; font-weight: 600; }
+
+.my-score-hint {
+    margin-top: 10px;
+    color: #34d399;
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 600px) {
+    .game-area { flex-direction: column; align-items: center; }
+    .maze-table td { width: 18px; height: 18px; line-height: 18px; font-size: 0.65rem; }
+}

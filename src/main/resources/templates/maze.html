@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Maze Race</title>
+    <link rel="stylesheet" th:href="@{/css/maze.css}"/>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <h1>🌀 Maze Race</h1>
+        <p class="subtitle">Reach the exit <span class="exit-label">E</span> before the opponent!</p>
+    </header>
+
+    <!-- ===== PLAYER NAME FORM ===== -->
+    <section class="player-section">
+        <form th:action="@{/maze}" method="get" class="name-form">
+            <label for="playerInput">Your name:</label>
+            <input id="playerInput" type="text" name="player"
+                   th:value="${playerName}" placeholder="Enter name" maxlength="20"/>
+            <button type="submit">Set Name</button>
+        </form>
+        <span class="player-badge">Playing as: <strong th:text="${playerName}">Player</strong></span>
+    </section>
+
+    <!-- ===== MESSAGE ===== -->
+    <div th:if="${message != null and !message.isEmpty()}"
+         th:classappend="${message.contains('WIN') ? 'msg-win' : (message.contains('LOSE') ? 'msg-lose' : 'msg-info')}"
+         class="message" th:text="${message}"></div>
+
+    <!-- ===== GAME AREA ===== -->
+    <div class="game-area">
+
+        <!-- Maze field -->
+        <div class="maze-wrap">
+            <div th:utext="${htmlField}" class="maze-container"></div>
+        </div>
+
+        <!-- Controls panel -->
+        <div class="controls-panel">
+
+            <!-- Status -->
+            <div class="status-box">
+                <div th:switch="${state}">
+                    <span th:case="'PLAYING'" class="status playing">⚔ Game in progress</span>
+                    <span th:case="'SOLVED'"  class="status solved">🎉 You WON!</span>
+                    <span th:case="'FAILED'"  class="status failed">😞 You lost</span>
+                </div>
+                <p>Your moves: <strong th:text="${movesP1}">0</strong></p>
+                <p>Opponent moves: <strong th:text="${movesP2}">0</strong></p>
+            </div>
+
+            <!-- Move buttons -->
+            <div class="move-buttons" th:if="${state == 'PLAYING'}">
+                <div class="btn-row">
+                    <a th:href="@{/maze(action='up')}"    class="btn btn-move">▲</a>
+                </div>
+                <div class="btn-row">
+                    <a th:href="@{/maze(action='left')}"  class="btn btn-move">◀</a>
+                    <a th:href="@{/maze(action='down')}"  class="btn btn-move">▼</a>
+                    <a th:href="@{/maze(action='right')}" class="btn btn-move">▶</a>
+                </div>
+                <p class="hint">or use W A S D keys</p>
+            </div>
+
+            <!-- New game -->
+            <a th:href="@{/maze(action='new')}" class="btn btn-new">🔄 New Game</a>
+        </div>
+    </div>
+
+    <!-- ===== LEGEND ===== -->
+    <div class="legend">
+        <span class="leg-item"><span class="cell-demo player1">1</span> You</span>
+        <span class="leg-item"><span class="cell-demo player2">2</span> Opponent (AI)</span>
+        <span class="leg-item"><span class="cell-demo exit">E</span> Exit</span>
+        <span class="leg-item"><span class="cell-demo wall">&nbsp;</span> Wall</span>
+    </div>
+
+    <!-- ===== SCORES ===== -->
+    <section class="scores-section">
+        <h2>🏆 Top Scores</h2>
+        <table class="data-table" th:if="${!scores.isEmpty()}">
+            <thead>
+                <tr><th>#</th><th>Player</th><th>Score</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="s, i : ${pageScores}"
+                    th:classappend="${s.player == playerName} ? 'my-score-row' : ''">
+                    <td th:text="${scoreOffset + i.count}">1</td>
+                    <td th:text="${s.player}">name</td>
+                    <td th:text="${s.score + ' pts'}">0</td>
+                    <td th:text="${#dates.format(s.playedOn,'dd.MM.yyyy HH:mm')}">date</td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${scores.isEmpty()}" class="empty-msg">No scores yet. Be the first!</p>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a th:href="@{/maze(scorePage=${scorePage - 1})}"
+               th:classappend="${scorePage <= 0} ? 'page-btn disabled' : 'page-btn'"
+               th:if="${scorePage > 0}">← Prev</a>
+            <span class="page-info"
+                  th:text="${scorePage + 1} + ' / ' + ${totalPages}">1 / 1</span>
+            <a th:href="@{/maze(scorePage=${scorePage + 1})}"
+               th:if="${scorePage + 1 < totalPages}"
+               class="page-btn">Next →</a>
+        </div>
+        <div class="my-score-hint" th:if="${myScoreRank > 0}">
+            Your best rank: <strong th:text="'#' + ${myScoreRank}"></strong>
+        </div>
+    </section>
+
+    <!-- ===== RATING ===== -->
+    <section class="rating-section">
+        <h2>⭐ Rating</h2>
+        <p>Average rating:
+            <strong th:text="${#numbers.formatDecimal(avgRating, 1, 1) + ' / 5'}">0.0 / 5</strong>
+        </p>
+        <div class="stars-display">
+            <span th:each="i : ${#numbers.sequence(1, 5)}"
+                  th:classappend="${i <= avgRating} ? 'star filled' : 'star'"
+                  th:text="'★'"></span>
+        </div>
+
+        <!-- Rate form -->
+        <form th:action="@{/maze}" method="get" class="rate-form">
+            <input type="hidden" name="action" value="rate"/>
+            <label>Your rating:</label>
+            <div class="star-buttons">
+                <button th:each="i : ${#numbers.sequence(1, 5)}"
+                        type="submit" name="rating" th:value="${i}"
+                        th:classappend="${i <= myRating} ? 'star-btn active' : 'star-btn'">★</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- ===== COMMENTS ===== -->
+    <section class="comments-section">
+        <h2>💬 Comments</h2>
+
+        <!-- Add comment form -->
+        <form th:action="@{/maze}" method="get" class="comment-form">
+            <input type="hidden" name="action" value="comment"/>
+            <input type="text" name="comment" placeholder="Write a comment..." maxlength="300" required/>
+            <button type="submit" class="btn btn-comment">Send</button>
+        </form>
+
+        <!-- Comments list -->
+        <div th:if="${!comments.isEmpty()}" class="comments-list">
+            <div th:each="c : ${comments}" class="comment-item">
+                <span class="comment-author" th:text="${c.player}">player</span>
+                <span class="comment-date"
+                      th:text="${#dates.format(c.commentedOn,'dd.MM.yyyy HH:mm')}">date</span>
+                <p class="comment-text" th:text="${c.comment}">text</p>
+            </div>
+        </div>
+        <p th:if="${comments.isEmpty()}" class="empty-msg">No comments yet.</p>
+    </section>
+
+</div>
+
+<!-- ===== KEYBOARD CONTROLS ===== -->
+<script>
+document.addEventListener('keydown', function(e) {
+    const keyMap = {
+        'ArrowUp':    'up',    'w': 'up',    'W': 'up',
+        'ArrowDown':  'down',  's': 'down',  'S': 'down',
+        'ArrowLeft':  'left',  'a': 'left',  'A': 'left',
+        'ArrowRight': 'right', 'd': 'right', 'D': 'right'
+    };
+    const action = keyMap[e.key];
+    // Ignore if user is typing in an input field
+    if (document.activeElement.tagName === 'INPUT') return;
+    if (action) {
+        e.preventDefault();
+        window.location.href = '/maze?action=' + action;
+    }
+});
+</script>
+
+</body>
+</html>

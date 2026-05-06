@@ -19,10 +19,10 @@ public class ScoreServiceJPA implements ScoreService {
     @Override
     @SuppressWarnings("unchecked")
     public List<Score> getTopScores(String game) {
+        // Убран setMaxResults — пагинация делается в контроллере
         return entityManager
                 .createNamedQuery("Score.getTopScores")
                 .setParameter("game", game)
-                .setMaxResults(10)
                 .getResultList();
     }
 
