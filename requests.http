@@ -1,59 +1,20 @@
 ### ── SCORE ──────────────────────────────────────────────────────────────────
 
 ### Get top scores for maze
-GET http://localhost:8080/api/score/maze
-Accept: application/json
-
-###
-
-### Add a new score
-POST http://localhost:8080/api/score
-Content-Type: application/json
-
-{
-  "game": "maze",
-  "player": "TestPlayer",
-  "score": 850
-}
-
-###
+http://localhost:8080/api/score/maze
 
 ### ── COMMENT ─────────────────────────────────────────────────────────────────
 
 ### Get comments for maze
-GET http://localhost:8080/api/comment/maze
-Accept: application/json
+http://localhost:8080/api/comment/maze
 
-###
 
-### Add a comment
-POST http://localhost:8080/api/comment
-Content-Type: application/json
-
-{
-  "game": "maze",
-  "player": "TestPlayer",
-  "comment": "Amazing maze game!"
-}
-
-###
 
 ### ── RATING ──────────────────────────────────────────────────────────────────
 
 ### Get average rating for maze
-GET http://localhost:8080/api/rating/maze
-Accept: application/json
+ http://localhost:8080/api/rating/maze
 
-###
+### ── GAME ──────────────────────────────────────────────────────────────────
 
-### Set a rating
-POST http://localhost:8080/api/rating
-Content-Type: application/json
-
-{
-  "game": "maze",
-  "player": "TestPlayer",
-  "rating": 5
-}
-
-###
+http://localhost:8080
