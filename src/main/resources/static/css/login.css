@@ -1,0 +1,203 @@
+/* =====================================================
+   Maze Race — Login / Register Page
+   ===================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --kpi-blue:  #003DA5;
+    --kpi-blue2: #0057CC;
+    --kpi-gold:  #F5A800;
+    --bg-dark:   #0A1628;
+    --bg-card:   #0F2040;
+    --border:    #1B3A6B;
+    --text:      #E2E8F0;
+    --text-muted:#7A9CC6;
+    --green:     #22c55e;
+    --red:       #ef4444;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+/* Background subtle grid pattern */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+/* ---- Card ---- */
+.auth-page {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--kpi-gold);
+    border-radius: 14px;
+    padding: 36px 32px 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px #00000055;
+}
+
+/* ---- Logo ---- */
+.auth-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.logo-hex {
+    font-size: 2.2rem;
+    color: var(--kpi-gold);
+    line-height: 1;
+}
+
+.logo-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: 1px;
+}
+
+.auth-sub {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
+
+/* ---- Alerts ---- */
+.alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.alert-error   { background: #2d0a0a; color: #fca5a5; border: 1px solid var(--red); }
+.alert-success { background: #052e16; color: #86efac; border: 1px solid var(--green); }
+
+/* ---- Tabs ---- */
+.tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.tab {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 10px 0;
+    cursor: pointer;
+    transition: color 0.15s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab:hover  { color: var(--text); }
+.tab.active { color: var(--kpi-gold); border-bottom-color: var(--kpi-gold); }
+
+/* ---- Tab panels ---- */
+.tab-panel         { display: none; }
+.tab-panel.active  { display: block; }
+
+/* ---- Form ---- */
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.field input {
+    padding: 11px 14px;
+    background: #0a1628;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input:focus {
+    outline: none;
+    border-color: var(--kpi-blue2);
+    box-shadow: 0 0 0 3px #0057cc33;
+}
+
+.field input::placeholder { color: #3a5a80; }
+
+/* ---- Submit button ---- */
+.btn-auth {
+    margin-top: 4px;
+    padding: 13px;
+    background: var(--kpi-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.15s, transform 0.1s;
+}
+
+.btn-auth:hover  { background: var(--kpi-blue2); }
+.btn-auth:active { transform: scale(0.98); }
+
+/* ---- Switch hint ---- */
+.switch-hint {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-top: 18px;
+}
+
+.switch-hint a {
+    color: var(--kpi-gold);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.switch-hint a:hover { text-decoration: underline; }
+
+/* ---- Mobile ---- */
+@media (max-width: 480px) {
+    .auth-card { padding: 28px 18px 22px; }
+    .logo-title { font-size: 1.5rem; }
+}

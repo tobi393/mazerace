@@ -16,18 +16,8 @@ public class GameStudioServer {
         SpringApplication.run(GameStudioServer.class, args);
     }
 
-    @Bean
-    public ScoreService scoreService() {
-        return new ScoreServiceJPA();
-    }
-
-    @Bean
-    public CommentService commentService() {
-        return new CommentServiceJPA();
-    }
-
-    @Bean
-    public RatingService ratingService() {
-        return new RatingServiceJPA();
-    }
+    @Bean public ScoreService   scoreService()   { return new ScoreServiceJPA(); }
+    @Bean public CommentService commentService() { return new CommentServiceJPA(); }
+    @Bean public RatingService  ratingService()  { return new RatingServiceJPA(); }
+    @Bean public UserService    userService()    { return new UserServiceJPA(); }
 }
