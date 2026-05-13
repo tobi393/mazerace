@@ -3,62 +3,80 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Maze Race — KPI GameStudio</title>
-    <link rel="stylesheet" th:href="@{/css/maze.css}"/>
+    <title>Maze Race</title>
+    <!-- Base layout CSS (never changes) -->
+    <link rel="stylesheet" th:href="@{/css/maze-base.css}"/>
+    <!-- Active theme CSS -->
+    <link rel="stylesheet" id="theme-css"
+          th:href="${'/css/theme-' + #strings.toLowerCase(theme) + '.css'}"/>
 </head>
 <body>
 
 <div class="container">
 
-    <!-- ===== HEADER ===== -->
-    <header>
-        <h1>🌀 Maze Race</h1>
-        <p class="subtitle">Reach the exit <span class="exit-label">⬡</span> before the opponent!</p>
-    </header>
+    <!-- ===== TOP NAV ===== -->
+    <nav class="top-nav">
+        <div class="nav-brand">🌀 Maze Race</div>
+        <div class="nav-right">
+            <span class="nav-user">👤 <strong th:text="${playerName}">Player</strong></span>
+            <a th:href="@{/logout}" class="btn-logout">Logout</a>
+        </div>
+    </nav>
 
     <!-- ===== SETTINGS BAR ===== -->
     <div class="settings-bar">
 
-        <!-- Player name -->
-        <form th:action="@{/maze}" method="get" class="inline-form">
-            <input type="text" name="player" th:value="${playerName}"
-                   placeholder="Your name" maxlength="20" class="input-field"/>
-            <button type="submit" class="btn btn-sm">Set Name</button>
-        </form>
-
         <!-- Difficulty -->
-        <div class="diff-buttons">
-            <span class="settings-label">Difficulty:</span>
-            <a th:href="@{/maze(difficulty='EASY')}"
-               th:classappend="${difficulty == 'EASY'} ? ' active' : ''"
-               class="btn btn-diff diff-easy">Easy</a>
-            <a th:href="@{/maze(difficulty='MEDIUM')}"
-               th:classappend="${difficulty == 'MEDIUM'} ? ' active' : ''"
-               class="btn btn-diff diff-medium">Medium</a>
-            <a th:href="@{/maze(difficulty='HARD')}"
-               th:classappend="${difficulty == 'HARD'} ? ' active' : ''"
-               class="btn btn-diff diff-hard">Hard</a>
+        <div class="setting-group">
+            <span class="settings-label">Difficulty</span>
+            <div class="btn-group">
+                <a th:href="@{/maze(difficulty='EASY')}"
+                   th:classappend="${difficulty == 'EASY'} ? ' active' : ''"
+                   class="btn btn-diff diff-easy">Easy</a>
+                <a th:href="@{/maze(difficulty='MEDIUM')}"
+                   th:classappend="${difficulty == 'MEDIUM'} ? ' active' : ''"
+                   class="btn btn-diff diff-medium">Medium</a>
+                <a th:href="@{/maze(difficulty='HARD')}"
+                   th:classappend="${difficulty == 'HARD'} ? ' active' : ''"
+                   class="btn btn-diff diff-hard">Hard</a>
+            </div>
         </div>
 
-        <!-- Timed mode toggle -->
-        <div class="timed-toggle">
-            <span class="settings-label">⏱ Timed:</span>
-            <a th:href="@{/maze(timed='true')}"
-               th:classappend="${timedMode} ? ' active' : ''"
-               class="btn btn-sm btn-toggle">ON</a>
-            <a th:href="@{/maze(timed='false')}"
-               th:classappend="${!timedMode} ? ' active' : ''"
-               class="btn btn-sm btn-toggle">OFF</a>
+        <!-- Timed mode -->
+        <div class="setting-group">
+            <span class="settings-label">⏱ Timed</span>
+            <div class="btn-group">
+                <a th:href="@{/maze(timed='true')}"
+                   th:classappend="${timedMode} ? ' active' : ''"
+                   class="btn btn-toggle">ON</a>
+                <a th:href="@{/maze(timed='false')}"
+                   th:classappend="${!timedMode} ? ' active' : ''"
+                   class="btn btn-toggle">OFF</a>
+            </div>
+        </div>
+
+        <!-- Theme -->
+        <div class="setting-group">
+            <span class="settings-label">🎨 Theme</span>
+            <div class="btn-group">
+                <a th:href="@{/maze(theme='DARK')}"
+                   th:classappend="${theme == 'DARK'} ? ' active' : ''"
+                   class="btn btn-theme theme-dark-btn">Dark</a>
+                <a th:href="@{/maze(theme='LIGHT')}"
+                   th:classappend="${theme == 'LIGHT'} ? ' active' : ''"
+                   class="btn btn-theme theme-light-btn">Light</a>
+                <a th:href="@{/maze(theme='CYBERPUNK')}"
+                   th:classappend="${theme == 'CYBERPUNK'} ? ' active' : ''"
+                   class="btn btn-theme theme-cyber-btn">Cyber</a>
+            </div>
         </div>
     </div>
 
     <!-- ===== TIMER BAR ===== -->
     <div class="timer-bar" th:if="${timedMode and playing}"
-         th:data-seconds="${secondsLeft}"
-         th:data-limit="${timeLimit}">
+         th:data-seconds="${secondsLeft}" th:data-limit="${timeLimit}">
         <div class="timer-label">
-            ⏱ Time left: <span id="timer-display"
-                th:text="${secondsLeft}">90</span>s
+            ⏱ Time left: <span id="timer-display" th:text="${secondsLeft}">90</span>s
         </div>
         <div class="timer-track">
             <div class="timer-fill" id="timer-fill"
@@ -82,39 +100,22 @@
         <!-- Side panel -->
         <div class="controls-panel">
 
-            <!-- Status -->
-            <div class="status-box">
-                <div th:switch="${state}">
-                    <span th:case="'PLAYING'" class="status playing">⚔ In progress</span>
-                    <span th:case="'SOLVED'"  class="status solved">🎉 You WON!</span>
-                    <span th:case="'FAILED'"  class="status failed">😞 You lost</span>
-                </div>
-                <div class="stats-row">
-                    <div class="stat">
-                        <span class="stat-label">You</span>
-                        <span class="stat-val p1-col" th:text="${movesP1}">0</span>
-                        <span class="stat-unit">moves</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-label">AI</span>
-                        <span class="stat-val p2-col" th:text="${movesP2}">0</span>
-                        <span class="stat-unit">moves</span>
-                    </div>
-                </div>
-                <div class="diff-badge"
-                     th:classappend="${difficulty == 'EASY'} ? 'diff-easy' : (${difficulty == 'HARD'} ? 'diff-hard' : 'diff-medium')"
-                     th:text="${difficulty}">MEDIUM</div>
+            <!-- Game state -->
+            <div class="state-badge" th:switch="${state}">
+                <span th:case="'PLAYING'" class="status playing">⚔ In progress</span>
+                <span th:case="'SOLVED'"  class="status solved">🎉 You WON!</span>
+                <span th:case="'FAILED'"  class="status failed">😞 You lost</span>
             </div>
 
             <!-- Arrow buttons -->
             <div class="move-buttons" th:if="${playing}">
                 <div class="btn-row">
-                    <a th:href="@{/maze(action='up')}"    class="btn btn-move" title="W / ↑">▲</a>
+                    <a th:href="@{/maze(action='up')}"    class="btn btn-move">▲</a>
                 </div>
                 <div class="btn-row">
-                    <a th:href="@{/maze(action='left')}"  class="btn btn-move" title="A / ←">◀</a>
-                    <a th:href="@{/maze(action='down')}"  class="btn btn-move" title="S / ↓">▼</a>
-                    <a th:href="@{/maze(action='right')}" class="btn btn-move" title="D / →">▶</a>
+                    <a th:href="@{/maze(action='left')}"  class="btn btn-move">◀</a>
+                    <a th:href="@{/maze(action='down')}"  class="btn btn-move">▼</a>
+                    <a th:href="@{/maze(action='right')}" class="btn btn-move">▶</a>
                 </div>
                 <p class="hint">W A S D or arrow keys</p>
             </div>
@@ -181,7 +182,8 @@
         <h2>💬 Comments</h2>
         <form th:action="@{/maze}" method="get" class="comment-form">
             <input type="hidden" name="action" value="comment"/>
-            <input type="text" name="comment" placeholder="Write a comment..." maxlength="300" required class="input-field"/>
+            <input type="text" name="comment" placeholder="Write a comment..."
+                   maxlength="300" required class="input-field"/>
             <button type="submit" class="btn btn-comment">Send</button>
         </form>
         <div th:if="${!comments.isEmpty()}" class="comments-list">
@@ -196,10 +198,8 @@
 
 </div>
 
-
-<!-- ===== SCRIPTS ===== -->
-<script th:inline="javascript">
-// Keyboard
+<script>
+// Keyboard controls
 document.addEventListener('keydown', function(e) {
     const map = {
         'ArrowUp':'up','w':'up','W':'up',
@@ -212,30 +212,21 @@ document.addEventListener('keydown', function(e) {
     if (a) { e.preventDefault(); window.location.href = '/maze?action=' + a; }
 });
 
-// Countdown timer (client-side visual only — server checks on each request)
+// Countdown timer
 const timerBar = document.querySelector('.timer-bar');
 if (timerBar) {
     let sLeft  = parseInt(timerBar.dataset.seconds, 10);
     const sMax = parseInt(timerBar.dataset.limit,   10);
     const display = document.getElementById('timer-display');
     const fill    = document.getElementById('timer-fill');
-
     const interval = setInterval(function() {
         sLeft--;
-        if (sLeft <= 0) {
-            sLeft = 0;
-            clearInterval(interval);
-            // Force a server check — navigate with a dummy param
-            window.location.href = '/maze?action=up&_timeout=1';
-        }
+        if (sLeft <= 0) { sLeft = 0; clearInterval(interval); window.location.href = '/maze?action=down'; }
         if (display) display.textContent = sLeft;
         if (fill) {
             const pct = Math.max(0, (sLeft / sMax) * 100);
             fill.style.width = pct + '%';
-            // Color shift: green → yellow → red
-            if (pct < 25)      fill.style.background = '#ef4444';
-            else if (pct < 50) fill.style.background = '#f59e0b';
-            else               fill.style.background = '#22c55e';
+            fill.style.background = pct < 25 ? '#ef4444' : pct < 50 ? '#f59e0b' : '#22c55e';
         }
     }, 1000);
 }

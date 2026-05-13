@@ -16,7 +16,6 @@
             <span class="logo-hex">⬡</span>
             <span class="logo-title">Maze Race</span>
         </div>
-        <p class="auth-sub">KPI GameStudio</p>
 
         <!-- Error / Success -->
         <div th:if="${error   != null}" class="alert alert-error"   th:text="${error}"></div>
@@ -78,7 +77,6 @@
 </div>
 
 <script>
-// Auto-open register tab if there's a register error context
 function showTab(name) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));

@@ -1,0 +1,116 @@
+/* ===== THEME: Cyberpunk ===== */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root {
+    --bg:           #050505;
+    --card:         #0d0d0d;
+    --card2:        #111111;
+    --border:       #00ffe022;
+    --text:         #e0ffe0;
+    --text-muted:   #4dffb0;
+    --primary:      #00ffe0;
+    --primary-light:#00ffaa;
+    --accent:       #ff00aa;
+    --wall:         #0a2a1a;
+    --path:         #050505;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+}
+
+/* Scanline overlay */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,255,200,0.03) 3px,
+        rgba(0,255,200,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.top-nav {
+    background: #000;
+    border-bottom-color: var(--primary);
+    box-shadow: 0 2px 20px #00ffe033;
+}
+.nav-brand { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+.nav-user  { color: var(--accent); }
+
+/* Neon glow on sections */
+section {
+    border-color: #00ffe022;
+    box-shadow: 0 0 12px #00ffe011;
+}
+
+section h2 {
+    color: var(--primary);
+    text-shadow: 0 0 8px var(--primary);
+}
+
+.settings-bar {
+    border-color: #00ffe022;
+    box-shadow: 0 0 8px #00ffe011;
+}
+
+/* Maze cells */
+.cell.wall    { background: #0a1a10; border: 1px solid #001a0a; }
+.cell.path    { background: #050505; }
+.cell.exit    { background: #ff00aa; color: #000; text-shadow: none; box-shadow: 0 0 6px #ff00aa; }
+.cell.player1 { background: var(--primary); color: #000; box-shadow: 0 0 8px var(--primary); }
+.cell.player2 { background: #ff4444;        color: #fff; box-shadow: 0 0 8px #ff4444; }
+
+.cell-demo.exit { background: #ff00aa; }
+
+/* Move buttons neon */
+.btn-move {
+    background: #000;
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 8px #00ffe033;
+    text-shadow: 0 0 6px var(--primary);
+}
+.btn-move:hover { box-shadow: 0 0 16px var(--primary); }
+
+.btn-new {
+    color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 8px #00ffe033;
+}
+.btn-new:hover { background: var(--primary); color: #000; }
+
+/* Table */
+.data-table th { color: var(--primary); text-shadow: 0 0 6px var(--primary); }
+
+/* Stars */
+.star.filled { color: var(--accent); text-shadow: 0 0 6px var(--accent); }
+.star-btn:hover, .star-btn.active { color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+
+/* Comments */
+.comment-item { border-left-color: var(--primary); box-shadow: 0 0 6px #00ffe011; }
+.comment-author { color: var(--primary); text-shadow: 0 0 4px var(--primary); }
+
+/* Timer */
+.timer-fill { box-shadow: 0 0 8px #22c55e; }
+
+/* State badge */
+.status.playing { color: var(--primary); text-shadow: 0 0 8px var(--primary); }
+.status.solved  { color: var(--primary); text-shadow: 0 0 12px var(--primary); }
+
+/* Input */
+.input-field { background: #0d0d0d; border-color: #00ffe033; color: var(--text); }
+.input-field:focus { border-color: var(--primary); box-shadow: 0 0 8px #00ffe033; }
+
+/* Btn comment */
+.btn-comment { background: var(--primary); color: #000; font-weight: 700; }
+
+/* Pagination */
+.page-btn { box-shadow: 0 0 6px #00ffe022; }

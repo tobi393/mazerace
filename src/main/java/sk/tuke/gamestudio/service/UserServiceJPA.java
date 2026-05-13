@@ -7,7 +7,6 @@ import javax.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 
 @Transactional
 public class UserServiceJPA implements UserService {

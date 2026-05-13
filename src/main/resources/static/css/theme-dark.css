@@ -1,0 +1,20 @@
+/* ===== THEME: Dark KPI ===== */
+:root {
+    --bg:           #0A1628;
+    --card:         #0F2040;
+    --card2:        #142850;
+    --border:       #1B3A6B;
+    --text:         #E2E8F0;
+    --text-muted:   #7A9CC6;
+    --primary:      #003DA5;
+    --primary-light:#0057CC;
+    --accent:       #F5A800;
+    --wall:         #1a3060;
+    --path:         #0A1628;
+}
+
+body { background: var(--bg); color: var(--text); }
+
+.top-nav { background: var(--primary); }
+.nav-brand { color: var(--accent); }
+.nav-user  { color: #fff; }
