@@ -24,9 +24,7 @@ public class AuthController {
     public GameUser getLoggedUser() { return loggedUser; }
     public boolean  isLoggedIn()    { return loggedUser != null; }
 
-    // ------------------------------------------------------------------ //
-    //  GET /login  — show login/register page                             //
-    // ------------------------------------------------------------------ //
+
     @RequestMapping("/login")
     public String loginPage(
             @RequestParam(value = "error",    required = false) String error,
@@ -42,9 +40,6 @@ public class AuthController {
         return "login";
     }
 
-    // ------------------------------------------------------------------ //
-    //  POST /login                                                         //
-    // ------------------------------------------------------------------ //
     @RequestMapping("/login/submit")
     public String doLogin(
             @RequestParam("username") String username,
@@ -59,9 +54,6 @@ public class AuthController {
         }
     }
 
-    // ------------------------------------------------------------------ //
-    //  POST /register                                                      //
-    // ------------------------------------------------------------------ //
     @RequestMapping("/register/submit")
     public String doRegister(
             @RequestParam("username") String username,
@@ -82,9 +74,6 @@ public class AuthController {
         }
     }
 
-    // ------------------------------------------------------------------ //
-    //  GET /logout                                                         //
-    // ------------------------------------------------------------------ //
     @RequestMapping("/logout")
     public String logout() {
         loggedUser = null;
